@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173D35">
+<title>استمارة الأكل — أخصائية التغذية</title>
+<style>
+  :root{--g:#173D35;--bg:#FBFAF6;--ink:#12241F;--mut:#5a7268;--line:#dfe8e3;--gold:#E9C46A}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Droid Arabic Naskh",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.7}
+  .wrap{max-width:560px;margin:0 auto;padding:18px 16px 120px}
+  header{background:var(--g);color:#fff;padding:26px 18px;border-radius:0 0 22px 22px}
+  header h1{margin:0 0 6px;font-size:22px}
+  header p{margin:0;color:#cfe0d8;font-size:14px}
+  section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+  h2{font-size:17px;margin:0 0 4px;color:var(--g)}
+  .sub{margin:0 0 12px;font-size:13.5px;color:var(--mut)}
+  textarea,input[type=text],input[type=time],input[type=number]{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-family:inherit;font-size:15px;background:#fdfefd}
+  textarea{min-height:56px;resize:vertical}
+  label.f{display:block;margin:10px 0}
+  label.f>span{display:block;font-size:14px;color:var(--mut);margin-bottom:5px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-family:inherit;font-size:14.5px;color:var(--ink)}
+  .chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+  .row:last-child{border-bottom:0}
+  .tri{display:flex;gap:6px}
+  .tri .chip{padding:7px 11px;font-size:13.5px}
+  .counter{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .c{display:flex;align-items:center;gap:10px}
+  .c button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1}
+  .c b{min-width:22px;text-align:center}
+  .left{font-size:13.5px;color:var(--mut);margin-top:8px}
+  .left.bad{color:#b4452f}
+  footer{position:fixed;left:0;right:0;bottom:0;background:rgba(251,250,246,.97);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  .send{width:100%;max-width:560px;margin:0 auto;display:block;border:0;border-radius:14px;background:var(--g);color:#fff;font-family:inherit;font-size:17px;font-weight:700;padding:16px}
+  .send.off{opacity:.45}
+  .err{color:#b4452f;font-size:13.5px;margin-top:6px;text-align:center}
+  .done{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+  .code{width:100%;font-family:monospace;font-size:12px;direction:ltr;border:1px solid var(--line);border-radius:12px;padding:10px;word-break:break-all}
+  .copy{margin-top:10px;border:0;border-radius:12px;background:var(--g);color:#fff;font-family:inherit;font-size:15px;padding:13px;width:100%}
+  .wa{display:block;text-align:center;margin-top:10px;font-size:14.5px;color:var(--g);text-decoration:underline}
+  .note{font-size:13px;color:var(--mut);margin-top:10px}
+</style>
+</head>
+<body>
+<header><h1>أهلًا، احكيلي عن أكلك</h1><p>مفيش إجابة غلط. على أساسها الأخصائية هتعمل خطة تناسبك. الاستمارة من غير حساب ومن غير بيانات زيادة.</p></header>
+<div class="wrap" id="form"></div>
+<footer><button class="send off" id="send">ابعتي للأخصائية</button><div class="err" id="err"></div></footer>
+<script>
+var DATA = {"allergy": [{"key": "none", "ar": "مفيش", "allergens": []}, {"key": "dairy", "ar": "لبن", "allergens": ["dairy"]}, {"key": "egg", "ar": "بيض", "allergens": ["egg"]}, {"key": "fish", "ar": "سمك", "allergens": ["fish"]}, {"key": "nuts", "ar": "مكسرات", "allergens": ["nuts"]}, {"key": "peanut", "ar": "فول سوداني", "allergens": ["nuts"]}, {"key": "sesame", "ar": "سمسم", "allergens": ["sesame"]}, {"key": "gluten", "ar": "قمح", "allergens": ["gluten"]}, {"key": "fava", "ar": "أنيميا الفول", "allergens": ["fava"]}, {"key": "other", "ar": "حاجة تانية", "allergens": []}], "foods": [{"key": "chicken", "ar": "فراخ", "ids": ["chicken", "turkey"]}, {"key": "fish", "ar": "سمك", "ids": ["fish", "tilapia", "tuna", "mackerel", "salmon", "sardine", "seabream", "mullet", "fish_fillet"]}, {"key": "meat", "ar": "لحمة", "ids": ["beef_lean", "lamb_lean", "veal", "minced"]}, {"key": "liver", "ar": "كبدة", "ids": ["liver", "chicken_liver"]}, {"key": "egg", "ar": "بيض", "ids": ["egg", "eggwhite"]}, {"key": "foul", "ar": "فول", "ids": ["foul", "taameya", "greenfava"]}, {"key": "lentils", "ar": "عدس", "ids": ["lentils", "chickpeas", "whitebeans", "peas", "lupin"]}, {"key": "dairy", "ar": "لبن وزبادي", "ids": ["milk_low", "yogurt", "rayeb", "milk_skim"]}, {"key": "cheese", "ar": "جبنة", "ids": ["cottage", "white_cheese", "roumy", "halloumi", "cheddar", "mozzarella"]}, {"key": "zucchini", "ar": "كوسة", "ids": ["zucchini"]}, {"key": "okra", "ar": "بامية", "ids": ["okra"]}, {"key": "molokhia", "ar": "ملوخية", "ids": ["molokhia"]}, {"key": "spinach", "ar": "سبانخ", "ids": ["spinach"]}, {"key": "eggplant", "ar": "باذنجان", "ids": ["eggplant"]}, {"key": "broccoli", "ar": "بروكلي", "ids": ["broccoli"]}, {"key": "oats", "ar": "شوفان", "ids": ["oats"]}, {"key": "rice", "ar": "رز", "ids": ["rice", "rice_brown"]}, {"key": "pasta", "ar": "مكرونة", "ids": ["pasta", "couscous"]}, {"key": "potato", "ar": "بطاطس", "ids": ["potato", "sweetpotato"]}], "protein": [{"key": "chicken", "ar": "فراخ", "ids": ["chicken", "turkey"]}, {"key": "fish", "ar": "سمك", "ids": ["fish", "tilapia", "tuna", "mackerel", "salmon", "sardine", "seabream", "mullet", "fish_fillet"]}, {"key": "meat", "ar": "لحمة", "ids": ["beef_lean", "lamb_lean", "veal", "minced"]}, {"key": "legumes", "ar": "بقوليات", "ids": ["foul", "taameya", "greenfava", "lentils", "chickpeas", "whitebeans", "peas"]}], "bd": [{"key": "foul", "ar": "فول", "ids": ["foul"]}, {"key": "egg", "ar": "بيض", "ids": ["egg", "eggwhite"]}, {"key": "cottage", "ar": "جبنة قريش", "ids": ["cottage"]}, {"key": "yogurt", "ar": "زبادي", "ids": ["yogurt", "rayeb"]}, {"key": "tuna", "ar": "تونة", "ids": ["tuna"]}, {"key": "lentils", "ar": "عدس", "ids": ["lentils"]}], "diets": [{"key": "none", "ar": "مجربتش"}, {"key": "keto", "ar": "كيتو"}, {"key": "if", "ar": "صيام متقطع"}, {"key": "calorie", "ar": "حساب سعرات"}, {"key": "chemical", "ar": "دايت كيميائي"}, {"key": "other", "ar": "حاجة تانية"}], "swaps": [{"key": "bread", "ar": "بدل العيش", "opts": [["rice", "رز"], ["pasta", "مكرونة"], ["potato", "بطاطس"], ["oats", "شوفان"], ["sweetpotato", "بطاطا"]]}, {"key": "chicken", "ar": "بدل الفراخ", "opts": [["fish", "سمك"], ["meat", "لحمة"], ["egg", "بيض"], ["legumes", "بقوليات"], ["cottage", "جبنة قريش"]]}, {"key": "sweet", "ar": "بدل الحلو", "opts": [["fruit", "فاكهة"], ["yogurt", "زباني بفاكهة"], ["dates", "تمر"], ["choco", "حتة شوكولاتة صغيرة"]]}], "patterns": [{"key": "3", "ar": "3 وجبات"}, {"key": "3+2", "ar": "3 وجبات + 2 سناك"}, {"key": "2+1", "ar": "وجبتين + سناك"}], "blank": {"version": 0, "status": "none", "source": "", "submittedAt": null, "approvedBy": null, "approvedAt": null, "note": "", "recall": {"breakfast": "", "lunch": "", "dinner": "", "snacks": ""}, "allergies": [], "allergyNote": "", "foods": {"chicken": "ok", "fish": "ok", "meat": "ok", "liver": "ok", "egg": "ok", "foul": "ok", "lentils": "ok", "dairy": "ok", "cheese": "ok", "zucchini": "ok", "okra": "ok", "molokhia": "ok", "spinach": "ok", "eggplant": "ok", "broccoli": "ok", "oats": "ok", "rice": "ok", "pasta": "ok", "potato": "ok"}, "customFoods": [], "proteinWeek": {"chicken": 0, "fish": 0, "meat": 0, "legumes": 0}, "bdProtein": [], "pastDiets": [], "pastNote": "", "swaps": {"bread": [], "chicken": [], "sweet": []}, "mealsPattern": "3+2", "mealTimes": {"breakfast": "08:00", "snack1": "11:00", "lunch": "15:00", "snack2": "18:00", "dinner": "20:30"}, "cookTime": 30, "budget": "medium", "cooking": {"who": "me", "out": "1-2"}, "consent": false, "consentBy": "client"}};
+var S = {
+  name:'', age:'',
+  recall:{breakfast:'',lunch:'',dinner:'',snacks:''}, allergies:[], allergyNote:'',
+  drinks:{water:'',tea:'',coffee:'',juice:'',soda:'',sugar:'no'},
+  sweets:{craves:'no',freq:'',what:''},
+  medical:{conditions:[],conditionsNote:'',meds:'',supplements:'',surgeries:'',pregnancy:'na'},
+  other:'',
+  foods:{}, customFoods:[], proteinWeek:{}, bdProtein:[], pastDiets:[], pastNote:'',
+  swaps:{}, mealsPattern:'3+2', mealTimes:{breakfast:'',snack1:'',lunch:'',snack2:'',dinner:''},
+  cookTime:30, budget:'medium', cooking:{who:'me',out:'1-2'}, consent:false, consentBy:'client'
+};
+DATA.protein.forEach(function(g){ S.proteinWeek[g.key]=0; });
+DATA.foods.forEach(function(f){ S.foods[f.key]='ok'; });
+
+function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+function sec(title, sub){ var s=el('section'); if(title){ s.appendChild(el('h2',null,title)); } if(sub){ s.appendChild(el('p','sub',sub)); } return s; }
+function chip(label,on,fn){ var b=el('button','chip'+(on?' on':''),label); b.type='button'; b.onclick=fn; return b; }
+
+var root=document.getElementById('form');
+
+/* 0) الاسم والسن */
+(function(){
+  var s=sec('الأساسيات','الاسم والسن — عشان الأخصائية تعرف لمين الاستمارة.');
+  var l=el('label','f'); l.appendChild(el('span',null,'الاسم'));
+  var n=el('input'); n.type='text'; n.placeholder='اسمك'; n.value=S.name||'';
+  n.oninput=function(){ S.name=n.value; validate(); };
+  l.appendChild(n); s.appendChild(l);
+  var l2=el('label','f'); l2.appendChild(el('span',null,'السن'));
+  var a=el('input'); a.type='number'; a.min='10'; a.max='100'; a.inputMode='numeric'; a.value=S.age||'';
+  a.oninput=function(){ S.age=a.value; validate(); };
+  l2.appendChild(a); s.appendChild(l2);
+  root.appendChild(s);
+})();
+
+/* 1) أكل امبارح */
+(function(){
+  var s=sec('أكلتي إيه امبارح؟','اكتبي يوم عادي عندك — لو الفطار مختلف اكتبيه زي ما هو. من غير ما تحسبي حاجة.');
+  [['breakfast','الفطار'],['lunch','الغدا'],['dinner','العشا'],['snacks','بين الوجبات والمشروبات']].forEach(function(r){
+    var l=el('label','f'); l.appendChild(el('span',null,r[1]));
+    var t=el('textarea'); t.value=S.recall[r[0]]; t.rows=2;
+    t.oninput=function(){ S.recall[r[0]]=t.value; };
+    l.appendChild(t); s.appendChild(l);
+  });
+  root.appendChild(s);
+})();
+
+/* 1ب) المشروبات */
+(function(){
+  var s=sec('بتشربي إيه في اليوم؟','اكتبي الكمية التقريبية — كوباية، كوبين، علبة…');
+  [['water','مياه'],['tea','شاي'],['coffee','قهوة'],['juice','عصير'],['soda','مشروبات غازية']].forEach(function(d){
+    var l=el('label','f'); l.appendChild(el('span',null,d[1]));
+    var inp=el('input'); inp.type='text'; inp.placeholder='مثلاً: كوبين'; inp.value=S.drinks[d[0]]||'';
+    inp.oninput=function(){ S.drinks[d[0]]=inp.value; };
+    l.appendChild(inp); s.appendChild(l);
+  });
+  s.appendChild(el('p','sub','بتحطي سكر؟'));
+  var box=el('div','chips');
+  [['no','مفيش سكر'],['little','شوية'],['yes','سكر عادي']].forEach(function(o){
+    box.appendChild(chip(o[1],S.drinks.sugar===o[0],function(){
+      S.drinks.sugar=o[0]; box.childNodes.forEach(function(c){c.className='chip';}); this.className='chip on';
+    }));
+  });
+  s.appendChild(box); root.appendChild(s);
+})();
+
+/* 1ج) الحلويات */
+(function(){
+  var s=sec('وبالنسبة للحلويات؟','مفيش إجابة غلط — عايزين نعرف بس عشان الخطة تبقى واقعية.');
+  s.appendChild(el('p','sub','بتحسي إنك عايزة حلو كتير؟'));
+  var box=el('div','chips');
+  [['no','لأ'],['sometimes','ساعات'],['yes','كتير']].forEach(function(o){
+    box.appendChild(chip(o[1],S.sweets.craves===o[0],function(){
+      S.sweets.craves=o[0]; box.childNodes.forEach(function(c){c.className='chip';}); this.className='chip on';
+    }));
+  });
+  s.appendChild(box);
+  var l=el('label','f'); l.appendChild(el('span',null,'كام مرة في الأسبوع؟'));
+  var inp=el('input'); inp.type='text'; inp.placeholder='مثلاً: ٣ مرات'; inp.value=S.sweets.freq||'';
+  inp.oninput=function(){ S.sweets.freq=inp.value; };
+  l.appendChild(inp); s.appendChild(l);
+  var l2=el('label','f'); l2.appendChild(el('span',null,'بتلجأي لإيه؟ (شوكولاتة، بسكوت، حلويات شرقية…)'));
+  var inp2=el('input'); inp2.type='text'; inp2.value=S.sweets.what||'';
+  inp2.oninput=function(){ S.sweets.what=inp2.value; };
+  l2.appendChild(inp2); s.appendChild(l2);
+  root.appendChild(s);
+})();
+
+/* 2) الحساسية */
+(function(){
+  var s=sec('عندك حساسية من إيه؟','اختاري كل اللي ينطبق — السؤال ده إجباري.');
+  var box=el('div','chips');
+  function draw(){
+    box.innerHTML='';
+    DATA.allergy.forEach(function(o){
+      var on=S.allergies.indexOf(o.key)>=0;
+      box.appendChild(chip(o.ar,on,function(){
+        if(o.key==='none'){ S.allergies=['none']; }
+        else {
+          S.allergies=S.allergies.filter(function(k){return k!=='none';});
+          var i=S.allergies.indexOf(o.key);
+          if(i>=0) S.allergies.splice(i,1); else S.allergies.push(o.key);
+        }
+        draw(); validate();
+      }));
+    });
+  }
+  draw(); s.appendChild(box);
+  var noteWrap=el('div');
+  s.appendChild(noteWrap);
+  var oldValidate=validate;
+  window.__drawNote=function(){
+    noteWrap.innerHTML='';
+    if(S.allergies.indexOf('other')>=0){
+      var l=el('label','f'); l.appendChild(el('span',null,'اكتبي الحساسية'));
+      var inp=el('input'); inp.type='text'; inp.value=S.allergyNote; inp.oninput=function(){S.allergyNote=inp.value;};
+      l.appendChild(inp); noteWrap.appendChild(l);
+    }
+  };
+  window.__drawNote();
+  var origDraw=draw;
+  draw=function(){ origDraw(); window.__drawNote(); };
+  root.appendChild(s);
+})();
+
+/* 3) بحبه / عادي / لأ */
+(function(){
+  var s=sec('بتحبي إيه ومبتحبيش إيه؟','اللي مش هتحبيه مش هيظهر في خطتك.');
+  DATA.foods.forEach(function(f){
+    var r=el('div','row'); r.appendChild(el('span',null,f.ar));
+    var t=el('span','tri');
+    [['like','بحبه'],['ok','عادي'],['no','لأ']].forEach(function(v){
+      t.appendChild(chip(v[1],S.foods[f.key]===v[0],function(){
+        S.foods[f.key]=v[0]; t.childNodes.forEach(function(c){ c.className='chip'; });
+        this.className='chip on';
+      }));
+    });
+    r.appendChild(t); s.appendChild(r);
+  });
+  var add=el('div','row');
+  var inp=el('input'); inp.type='text'; inp.placeholder='أكلة تانية؟ اكتبيها هنا';
+  var btn=chip('ضيفي',false,function(){
+    var v=inp.value.trim(); if(!v) return;
+    S.customFoods.push({ar:v,verdict:'ok'}); inp.value='';
+    var r=el('div','row'); r.appendChild(el('span',null,v));
+    var t=el('span','tri');
+    [['like','بحبه'],['ok','عادي'],['no','لأ']].forEach(function(x){
+      t.appendChild(chip(x[1],x[1]==='عادي',function(){
+        S.customFoods[S.customFoods.length-1].verdict=x[0];
+        t.childNodes.forEach(function(c){c.className='chip';}); this.className='chip on';
+      }));
+    });
+    r.appendChild(t); s.insertBefore(r,add);
+  });
+  add.appendChild(inp); add.appendChild(btn); s.appendChild(add);
+  root.appendChild(s);
+})();
+
+/* 4) بروتين الغدا */
+(function(){
+  var s=sec('تحبي بروتين الغدا إيه؟','وزّعي 7 أيام الأسبوع.');
+  var total=function(){ var t=0; DATA.protein.forEach(function(g){ t+=Number(S.proteinWeek[g.key]||0); }); return t; };
+  DATA.protein.forEach(function(g){
+    var r=el('div','counter'); r.appendChild(el('span',null,g.ar));
+    var c=el('span','c');
+    var minus=el('button',null,'−'); minus.type='button';
+    var val=el('b',null,String(S.proteinWeek[g.key]||0));
+    var plus=el('button',null,'+'); plus.type='button';
+    minus.onclick=function(){ if(S.proteinWeek[g.key]>0){ S.proteinWeek[g.key]--; val.textContent=S.proteinWeek[g.key]; upd(); } };
+    plus.onclick=function(){ if(total()<7){ S.proteinWeek[g.key]++; val.textContent=S.proteinWeek[g.key]; upd(); } };
+    c.appendChild(minus); c.appendChild(val); c.appendChild(plus); r.appendChild(c); s.appendChild(r);
+  });
+  var left=el('div','left');
+  function upd(){ var t=total(); left.textContent=(t===7?'7 من 7':('باقي '+(7-t)+' من 7 أيام')); left.className='left'+(t===7?'':' bad'); validate(); }
+  s.appendChild(left); upd();
+  root.appendChild(s);
+})();
+
+/* 5) بروتين الفطار والعشا */
+(function(){
+  var s=sec('بروتين الفطار والعشا المفضل؟','اختاري واحد أو أكتر.');
+  var box=el('div','chips');
+  DATA.bd.forEach(function(o){
+    box.appendChild(chip(o.ar,S.bdProtein.indexOf(o.key)>=0,function(){
+      var i=S.bdProtein.indexOf(o.key);
+      if(i>=0) S.bdProtein.splice(i,1); else S.bdProtein.push(o.key);
+      this.className='chip'+(i>=0?'':' on');
+    }));
+  });
+  s.appendChild(box); root.appendChild(s);
+})();
+
+/* 6) دايتات */
+(function(){
+  var s=sec('جربتي دايت قبل كده؟','اختاري كل اللي جربتيه.');
+  var box=el('div','chips');
+  DATA.diets.forEach(function(o){
+    box.appendChild(chip(o.ar,S.pastDiets.indexOf(o.key)>=0,function(){
+      var i=S.pastDiets.indexOf(o.key);
+      if(i>=0) S.pastDiets.splice(i,1); else S.pastDiets.push(o.key);
+      this.className='chip'+(i>=0?'':' on');
+    }));
+  });
+  s.appendChild(box);
+  var l=el('label','f'); l.appendChild(el('span',null,'إيه اللي نفع، وإيه اللي خلاك توقفي؟'));
+  var t=el('textarea'); t.rows=2; t.value=S.pastNote; t.oninput=function(){S.pastNote=t.value;};
+  l.appendChild(t); s.appendChild(l); root.appendChild(s);
+})();
+
+/* 7) البدائل */
+DATA.swaps.forEach(function(sw){
+  var s=sec('لو مش لاقية '+String(sw.ar).replace('بدل ','')+'، تاكلي إيه؟','البدائل دي هتلاقيها في خطتك.');
+  var box=el('div','chips');
+  S.swaps[sw.key]=[];
+  sw.opts.forEach(function(o){
+    box.appendChild(chip(o[1],false,function(){
+      var arr=S.swaps[sw.key], i=arr.indexOf(o[0]);
+      if(i>=0) arr.splice(i,1); else arr.push(o[0]);
+      this.className='chip'+(i>=0?'':' on');
+    }));
+  });
+  s.appendChild(box); root.appendChild(s);
+});
+
+/* 8) المواعيد */
+(function(){
+  var s=sec('بتاكلي كام وجبة، وإمتى؟','');
+  var box=el('div','chips');
+  DATA.patterns.forEach(function(m){
+    box.appendChild(chip(m.ar,S.mealsPattern===m.key,function(){
+      S.mealsPattern=m.key;
+      box.childNodes.forEach(function(c){c.className='chip';}); this.className='chip on';
+    }));
+  });
+  s.appendChild(box);
+  [['breakfast','الفطار'],['snack1','سناك الصبح'],['lunch','الغدا'],['snack2','سناك العصر'],['dinner','العشا']].forEach(function(t){
+    var l=el('label','f'); l.appendChild(el('span',null,t[1]));
+    var inp=el('input'); inp.type='time'; inp.value=S.mealTimes[t[0]]||'';
+    inp.oninput=function(){ S.mealTimes[t[0]]=inp.value; };
+    l.appendChild(inp); s.appendChild(l);
+  });
+  root.appendChild(s);
+})();
+
+/* 9) الوقت والميزانية */
+(function(){
+  var s=sec('وقتك وميزانيتك','عشان الأكل يبقى واقعي.');
+  function group(label, opts, get, set){
+    var p=el('p','sub',label); s.appendChild(p);
+    var box=el('div','chips');
+    opts.forEach(function(o){
+      box.appendChild(chip(o[1],get()===o[0],function(){
+        set(o[0]); box.childNodes.forEach(function(c){c.className='chip';}); this.className='chip on';
+      }));
+    });
+    s.appendChild(box);
+  }
+  group('وقت الطبخ',[[15,'15 دقيقة'],[30,'30 دقيقة'],[60,'ساعة']],function(){return S.cookTime;},function(v){S.cookTime=v;});
+  group('الميزانية',[['low','اقتصادية'],['medium','متوسطة'],['high','مفتوحة']],function(){return S.budget;},function(v){S.budget=v;});
+  group('مين اللي بيطبخ؟',[['me','أنا بطبخ'],['home','حد من البيت'],['ready','جاهز']],function(){return S.cooking.who;},function(v){S.cooking.who=v;});
+  group('بتاكلي بره كام مرة في الأسبوع؟',[['0','0'],['1-2','1–2'],['3','3 أو أكتر']],function(){return S.cooking.out;},function(v){S.cooking.out=v;});
+  root.appendChild(s);
+})();
+
+/* 9ب) التاريخ الطبي */
+(function(){
+  var s=sec('حاجة طبية مهمة؟','البيانات دي بتوصل للأخصائية بس، مش بتتخزن على أي سيرفر — بتتحول لكود إنتي اللي تبعتيها.');
+  s.appendChild(el('p','sub','عندك أي من الحالات دي؟ (اختاري اللي ينطبق)'));
+  var box=el('div','chips');
+  var OPTS=[['diabetes','سكر'],['bp','ضغط'],['thyroid','غدة درقية'],['kidney','كلى'],['liver','كبد'],['anemia','أنيميا'],['other','حاجة تانية'],['none','مفيش']];
+  function draw(){
+    box.innerHTML='';
+    OPTS.forEach(function(o){
+      var on=S.medical.conditions.indexOf(o[0])>=0;
+      box.appendChild(chip(o[1],on,function(){
+        if(o[0]==='none'){ S.medical.conditions=['none']; }
+        else {
+          S.medical.conditions=S.medical.conditions.filter(function(k){return k!=='none';});
+          var i=S.medical.conditions.indexOf(o[0]);
+          if(i>=0) S.medical.conditions.splice(i,1); else S.medical.conditions.push(o[0]);
+        }
+        draw(); drawNote();
+      }));
+    });
+  }
+  var noteWrap=el('div');
+  function drawNote(){
+    noteWrap.innerHTML='';
+    if(S.medical.conditions.indexOf('other')>=0){
+      var l=el('label','f'); l.appendChild(el('span',null,'اكتبي الحالة'));
+      var inp=el('input'); inp.type='text'; inp.value=S.medical.conditionsNote||'';
+      inp.oninput=function(){ S.medical.conditionsNote=inp.value; };
+      l.appendChild(inp); noteWrap.appendChild(l);
+    }
+  }
+  draw(); s.appendChild(box); s.appendChild(noteWrap); drawNote();
+  [['meds','أدوية بتاخديها دلوقتي؟'],['supplements','مكملات أو فيتامينات؟'],['surgeries','عمليات أو دخول مستشفى قبل كده؟']].forEach(function(f){
+    var l=el('label','f'); l.appendChild(el('span',null,f[1]));
+    var inp=el('input'); inp.type='text'; inp.value=S.medical[f[0]]||'';
+    inp.oninput=function(){ S.medical[f[0]]=inp.value; };
+    l.appendChild(inp); s.appendChild(l);
+  });
+  s.appendChild(el('p','sub','حمل أو رضاعة؟'));
+  var pb=el('div','chips');
+  [['na','مش منطبق'],['pregnant','حامل'],['breastfeeding','مرضعة']].forEach(function(o){
+    pb.appendChild(chip(o[1],S.medical.pregnancy===o[0],function(){
+      S.medical.pregnancy=o[0]; pb.childNodes.forEach(function(c){c.className='chip';}); this.className='chip on';
+    }));
+  });
+  s.appendChild(pb);
+  root.appendChild(s);
+})();
+
+/* 9ج) أي حاجة تانية */
+(function(){
+  var s=sec('حاجة تانية عايزة تقوليها؟','اختياري — أي حاجة مش سألناها.');
+  var l=el('label','f');
+  var t=el('textarea'); t.rows=3; t.value=S.other||''; t.oninput=function(){ S.other=t.value; };
+  l.appendChild(t); s.appendChild(l); root.appendChild(s);
+})();
+
+/* 10) الموافقة */
+(function(){
+  var s=el('section');
+  var l=el('label','f');
+  var cb=el('input'); cb.type='checkbox'; cb.checked=S.consent;
+  cb.onchange=function(){ S.consent=cb.checked; validate(); };
+  l.appendChild(cb);
+  var sp=el('span'); sp.textContent=' موافقة إن الأخصائية تستخدم إجاباتي عشان تعمل الخطة.'; sp.style.display='inline'; sp.style.color='#12241F';
+  l.appendChild(sp);
+  s.appendChild(l); root.appendChild(s);
+})();
+
+/* التحقق والإرسال */
+function validate(){
+  var t=0; DATA.protein.forEach(function(g){ t+=Number(S.proteinWeek[g.key]||0); });
+  var nm = String(S.name||'').trim(), ag = Number(S.age);
+  var okName = nm.length >= 2, okAge = ag >= 10 && ag <= 100;
+  var ok = okName && okAge && S.allergies.length>0 && t===7 && S.consent;
+  document.getElementById('send').className='send'+(ok?'':' off');
+  document.getElementById('err').textContent = !okName ? 'اكتبي اسمك الأول.'
+    : (!okAge ? 'السن لازم يبقى بين ١٠ و ١٠٠.' : !S.allergies.length ? 'جاوبي سؤال الحساسية الأول (لو مفيش اختاري «مفيش»).'
+    : (t!==7 ? 'بروتين الأسبوع لازم يبقى 7 أيام.' : (!S.consent ? 'محتاجين موافقتك عشان نستخدم الإجابات.' : ''));
+  return ok;
+}
+
+function encode(){
+  var slim={v:1,nm:S.name,ag:S.age,r:S.recall,a:S.allergies,an:S.allergyNote,f:S.foods,cf:S.customFoods,pw:S.proteinWeek,
+    bd:S.bdProtein,pd:S.pastDiets,pn:S.pastNote,sw:S.swaps,mp:S.mealsPattern,mt:S.mealTimes,ct:S.cookTime,
+    b:S.budget,ck:S.cooking,c:S.consent,cb:'client',
+    dr:S.drinks,swt:S.sweets,md:S.medical,oth:S.other};
+  var json=JSON.stringify(slim);
+  return 'NP1.'+btoa(unescape(encodeURIComponent(json)));
+}
+
+document.getElementById('send').onclick=function(){
+  if(!validate()) return;
+  var code=encode();
+  var wrap=document.getElementById('form');
+  wrap.innerHTML='';
+  var d=el('div','done');
+  d.appendChild(el('h2',null,'تم ✔ — الكود بتاعك جاهز'));
+  d.appendChild(el('p','sub','انسخي الكود وابعتيه للأخصائية على واتساب. الكود فيه إجاباتك بس — من غير اسمك ولا رقمك.'));
+  var ta=el('textarea','code'); ta.readOnly=true; ta.rows=4; ta.value=code; d.appendChild(ta);
+  var cp=el('button','copy','انسخي الكود'); cp.type='button';
+  cp.onclick=function(){ ta.select(); try{document.execCommand('copy');}catch(e){} if(navigator.clipboard) navigator.clipboard.writeText(code).catch(function(){}); cp.textContent='اتنسخ ✔'; };
+  d.appendChild(cp);
+  var wa=el('a','wa','ابعتيها على واتساب'); wa.href='https://wa.me/?text='+encodeURIComponent('كود استمارة الأكل: '+code); wa.target='_blank';
+  d.appendChild(wa);
+  d.appendChild(el('p','note','لو الكود طويل، ابعتي الكود كله زي ما هو — الأخصائية هتلزقه في التطبيق عندها.'));
+  wrap.appendChild(d);
+  window.scrollTo(0,0);
+  document.querySelector('footer').style.display='none';
+};
+
+validate();
+</script>
+</body></html>
