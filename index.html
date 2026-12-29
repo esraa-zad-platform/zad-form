@@ -389,9 +389,13 @@ function validate(){
   var okName = nm.length >= 2, okAge = ag >= 10 && ag <= 100;
   var ok = okName && okAge && S.allergies.length>0 && t===7 && S.consent;
   document.getElementById('send').className='send'+(ok?'':' off');
-  document.getElementById('err').textContent = !okName ? 'اكتبي اسمك الأول.'
-    : (!okAge ? 'السن لازم يبقى بين ١٠ و ١٠٠.' : !S.allergies.length ? 'جاوبي سؤال الحساسية الأول (لو مفيش اختاري «مفيش»).'
-    : (t!==7 ? 'بروتين الأسبوع لازم يبقى 7 أيام.' : (!S.consent ? 'محتاجين موافقتك عشان نستخدم الإجابات.' : ''));
+  var msg = '';
+  if (!okName) msg = 'اكتبي اسمك الأول.';
+  else if (!okAge) msg = 'السن لازم يبقى بين ١٠ و ١٠٠.';
+  else if (!S.allergies.length) msg = 'جاوبي سؤال الحساسية الأول (لو مفيش اختاري «مفيش»).';
+  else if (t !== 7) msg = 'بروتين الأسبوع لازم يبقى 7 أيام.';
+  else if (!S.consent) msg = 'محتاجين موافقتك عشان نستخدم الإجابات.';
+  document.getElementById('err').textContent = msg;
   return ok;
 }
 
