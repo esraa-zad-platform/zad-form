@@ -42,6 +42,10 @@
   .copy{margin-top:10px;border:0;border-radius:12px;background:var(--g);color:#fff;font-family:inherit;font-size:15px;padding:13px;width:100%}
   .wa{display:block;text-align:center;margin-top:10px;font-size:14.5px;color:var(--g);text-decoration:underline}
   .note{font-size:13px;color:var(--mut);margin-top:10px}
+  .consentbox p{margin:0 0 12px;font-size:14.5px;line-height:1.9;color:var(--ink)}
+  label.cc{display:flex;align-items:flex-start;gap:10px;font-size:14.5px;line-height:1.7;color:var(--ink);cursor:pointer}
+  label.cc input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--g);flex:0 0 auto}
+  label.cc.on span{font-weight:700}
 </style>
 </head>
 <body>
@@ -370,15 +374,19 @@ DATA.swaps.forEach(function(sw){
   l.appendChild(t); s.appendChild(l); root.appendChild(s);
 })();
 
-/* 10) الموافقة */
+/* 10) الموافقة — سطر واحد + مربع اختيار، فوق زر الإرسال */
 (function(){
-  var s=el('section');
-  var l=el('label','f');
+  var s=el('section','consentbox');
+  s.appendChild(el('p',null,'بموافقتك، البيانات دي بتوصل للأخصائية عشان تجهز خطة التغذية بتاعتك، ومش بتتخزن على أي سيرفر. تقدري تطلبي حذفها في أي وقت.'));
+  var l=el('label','cc'+(S.consent?' on':''));
   var cb=el('input'); cb.type='checkbox'; cb.checked=S.consent;
-  cb.onchange=function(){ S.consent=cb.checked; validate(); };
+  cb.onchange=function(){
+    S.consent=cb.checked;
+    if (S.consent) l.className='cc on'; else l.className='cc';
+    validate();
+  };
   l.appendChild(cb);
-  var sp=el('span'); sp.textContent=' موافقة إن الأخصائية تستخدم إجاباتي عشان تعمل الخطة.'; sp.style.display='inline'; sp.style.color='#12241F';
-  l.appendChild(sp);
+  l.appendChild(el('span',null,'أوافق على استخدام بياناتي لتجهيز الخطة'));
   s.appendChild(l); root.appendChild(s);
 })();
 
@@ -394,7 +402,7 @@ function validate(){
   else if (!okAge) msg = 'السن لازم يبقى بين ١٠ و ١٠٠.';
   else if (!S.allergies.length) msg = 'جاوبي سؤال الحساسية الأول (لو مفيش اختاري «مفيش»).';
   else if (t !== 7) msg = 'بروتين الأسبوع لازم يبقى 7 أيام.';
-  else if (!S.consent) msg = 'محتاجين موافقتك عشان نستخدم الإجابات.';
+  else if (!S.consent) msg = 'محتاجة موافقتك الأول.';
   document.getElementById('err').textContent = msg;
   return ok;
 }
